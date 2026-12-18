@@ -1,56 +1,70 @@
-# Tekstil Depo Yönetim Sistemi (Warehouse Management System)
+# Textile Warehouse Management System (Tekstil Depo Yönetim Sistemi)
 
-Tekstil işletmelerinde ürün modellerini, beden/adet bazlı stok hareketlerini ve kritik envanter seviyelerini yönetmek amacıyla geliştirilmiş full-stack depo otomasyonu.
-
----
-
-## Teknolojiler
-
-- **Backend:** Node.js, Express.js, TypeScript
-- **Veritabanı & ORM:** SQLite, Prisma ORM
-- **Frontend:** Vue.js 3 (Composition API), Tailwind CSS, FontAwesome
-- **API Dokümantasyonu:** Swagger (OpenAPI 3.0)
+Full-stack textile warehouse and inventory management system built with **Node.js**, **Express**, **TypeScript**, **Prisma ORM**, **SQLite**, **Vue 3 (Composition API)**, and **Tailwind CSS**, featuring **13 OpenAPI 3.0 (Swagger UI) documented REST endpoints**.
 
 ---
 
-## Özellikler
+## Tech Stack
 
-- **Ürün Yönetimi (CRUD):** Model kodu, ürün adı ve kumaş türüne göre ürün ekleme, listeleme ve silme.
-- **Dinamik Stok Takibi:** Ürüne bağlı beden (S, M, L vb.), adet, depo lokasyonu ve parti numarası takibi.
-- **Kritik Stok Uyarısı:** Depoda 10 adet ve altına düşen ürünleri filtreleyip görsel uyarı sunan akıllı mekanizma.
-- **Rol Tabanlı Arayüz:** Yönetici ve Çalışan rolleri; yetkiye göre buton gizleme/gösterme (RBAC).
-- **Hızlı Arama:** Ürün model koduna göre anlık stok durumu ve beden dağılımı sorgulama.
-- **İnteraktif Dokümantasyon:** Swagger UI üzerinden tüm endpoint'leri test edebilme.
+- **Backend:** Node.js, Express.js 5, TypeScript
+- **Database & ORM:** SQLite, Prisma ORM (`User`, `Product`, `Stock` with cascading 1-to-many relations)
+- **Frontend:** Vue 3 (Composition API), Tailwind CSS, FontAwesome
+- **API Documentation:** OpenAPI 3.0 via `swagger-jsdoc` & `swagger-ui-express`
 
 ---
 
-## 🛠 Kurulum ve Çalıştırma
+## Key Features
 
-### 1. Projeyi Klonlayın
-\`\`\`bash
-git clone (https://github.com/yagmuragacbacak/tekstil-depo-yonetimi.git)
-cd depoapp-backend
-\`\`\`
+- **Product & SKU Inventory Management:** Full CRUD for textile product models (`model_kodu`, `isim`, `kumas_turu`) and size/location-based stock records (`beden`, `adet`, `lokasyon`, `parti_no`) with automatic upsert logic per product/size pair.
+- **Automated Low-Stock Alerting:** Dedicated `/api/stok/kritik` endpoint and UI view flagging all SKUs at or below the critical stock threshold (`<= 10` units).
+- **Role-Based Views (UI):** Separate `Admin` (`yonetici`) and `Staff` (`calisan`) view modes controlling create/delete actions in the Vue 3 SPA.
+- **Instant Model-Code Lookup:** Search by unique `model_kodu` to inspect a product's complete size and shelf distribution.
+- **Interactive OpenAPI 3.0 Docs:** All 13 endpoints documented and testable directly at `/docs`.
 
-### 2. Bağımlılıkları Yükleyin
-\`\`\`bash
+---
+
+## REST API Endpoints (13 Endpoints)
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/test` | Server health check |
+| `POST` | `/api/login` | Demo user login / auto-register by role |
+| `GET` | `/api/urunler` | List all textile product models |
+| `POST` | `/api/urunler` | Create a new product model |
+| `PUT` | `/api/urunler/:id` | Update product details |
+| `DELETE` | `/api/urunler/:id` | Delete a product and cascade-delete linked stocks |
+| `GET` | `/api/urunler/ara/:kodu` | Look up a product and its stocks by `model_kodu` |
+| `GET` | `/api/urunler/:id/stoklar` | Retrieve product details with all size stocks |
+| `GET` | `/api/stok` | List all stock entries joined with product metadata |
+| `POST` | `/api/stok` | Add a new stock record or increment existing product+size SKU |
+| `PUT` | `/api/stok/:id` | Update stock quantity by ID |
+| `DELETE` | `/api/stok/:id` | Delete a stock record |
+| `GET` | `/api/stok/kritik` | List critical stock items (`adet <= 10`) |
+
+---
+
+## Quick Start
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/yagmuragacbacak/tekstil-depo-yonetimi.git
+cd tekstil-depo-yonetimi
+
+# 2. Configure local SQLite environment
+cp .env.example .env
+
+# 3. Install dependencies
 npm install
-\`\`\`
 
-### 3. Veritabanını Senkronize Edin
-\`\`\`bash
+# 4. Sync Prisma schema & generate client
 npx prisma db push
 npx prisma generate
-\`\`\`
 
-### 4. Sunucuyu Başlatın
-\`\`\`bash
+# 5. Start the server
 npx tsx index.ts
-\`\`\`
+```
 
----
+- **Web UI:** `http://localhost:3000`
+- **Swagger UI (OpenAPI 3.0):** `http://localhost:3000/docs`
 
-## Erişim Noktaları
-
-- **Web Arayüzü:** [http://localhost:3000](http://localhost:3000)
-- **Swagger API Dokümantasyonu:** [http://localhost:3000/docs](http://localhost:3000/docs)
+> **Prototype Note:** Authentication (`/api/login`) is implemented as a lightweight internship prototype for role-based UI demonstration (without bcrypt hashing or JWT middleware) and is intended for local/demo usage.

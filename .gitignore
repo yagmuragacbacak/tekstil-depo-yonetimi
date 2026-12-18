@@ -1,5 +1,12 @@
 node_modules/
 dist/
 .env
-dev.db
-dev.db-journal
+*.db
+*.db-journal
+prisma/*.db
+prisma/*.db-journal
+.DS_Store
+.agents/
+.claude/
+.cursor/
+.devin/
